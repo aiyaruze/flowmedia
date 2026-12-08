@@ -1,0 +1,162 @@
+/* VOICE 仕事。審査の担当者や取引先が、会社の実在と事業を確かめるページ
+   IDEA 印刷した会社案内と、駅の時刻表のような制作工程の路線
+   PICTURE 調査・企画から公開・振り返りまでの4工程を、太い線と駅で描いた路線。赤い印が工程を進み、赤い線が次の企画へ戻る
+   COLOUR 白、墨 #111、信号の赤 #e4002b、灰。工程の帯は薄い灰、お問い合わせは赤の面、足元は黒。夜は #0e0e0e
+   TYPE Archivo 幅112 800（英字と数字）＋ Noto Sans JP（和文）
+   LAYOUT ノートPC：上に題と導入、その下に横いっぱいの路線。スマホ：題→導入→縦の路線 */
+
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#111111;--mute:#5b5b5b;--rule:#d4d4d4;--panel:#f1f1f1;--red:#e4002b;--jp:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;--lat:"Archivo","Helvetica Neue",Arial,"Noto Sans JP",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f0f0f0;--mute:#a8a8a8;--rule:#2f2f2f;--panel:#181818;--red:#ff2d4b}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--jp);overflow-x:clip}
+img,svg{max-width:100%}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:900;line-height:1.3}
+h2{font-size:clamp(26px,3vw,36px)}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+
+/* 見本の帯と未入力の印 */
+.sample-band{background:#111;color:#fff;font-size:14px;line-height:1.6;padding:10px max(5vw,16px)}
+.sample-band b{color:#ff5470}
+.nb{display:inline-block}
+p,li,.route .d{text-wrap:pretty}
+.todo{display:inline-block;border:1.5px dashed var(--red);color:var(--red);padding:0 .5em;border-radius:3px;font-size:.88em;font-weight:700;line-height:1.7}
+
+/* 見出しの帯 */
+.top{padding-block:0;border-top:6px solid var(--ink);border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:10}
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 32px;min-height:76px}
+.mark{display:flex;flex-direction:column;text-decoration:none;line-height:1.25}
+.mark .en{font:800 23px/1 var(--lat);font-stretch:112%;letter-spacing:-.01em;text-transform:uppercase}
+.mark .ja{font-size:13px;color:var(--mute);margin-top:5px}
+.mark .solo{font-size:20px;font-weight:900}
+.main{display:flex;flex-wrap:wrap;gap:0 26px;font-size:15px;font-weight:500}
+.main a{text-decoration:none;padding-block:10px}
+.main a:hover{color:var(--red)}
+
+/* 最初の画面 */
+.hero{padding-bottom:clamp(36px,4.5vw,64px)}
+.hero h1{font-size:clamp(32px,4.4vw,58px);letter-spacing:.01em;margin-bottom:clamp(24px,3vw,40px);word-break:auto-phrase}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end;border-top:1px solid var(--rule);padding-top:24px}
+.lead{margin:0;font-size:17px;max-width:40em}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:2px solid var(--ink);border-radius:2px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#b80023;border-color:#b80023}
+.btn.line:hover{background:var(--ink);color:var(--bg)}
+.btn.white{background:#fff;border-color:#fff;color:#111}
+.btn.white:hover{background:transparent;color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:20px 32px;margin-top:36px}
+.figs div{border-top:3px solid var(--ink);padding-top:12px}
+.figs b{display:block;font:800 clamp(38px,5vw,64px)/1.05 var(--lat);font-stretch:112%;letter-spacing:-.02em;white-space:nowrap}
+.figs b small{font:700 16px var(--jp);letter-spacing:0;margin-left:4px}
+.figs span{font-size:14px;color:var(--mute)}
+.figs-note{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+
+/* 制作の路線 */
+.route-band{background:var(--panel)}
+.small-h{font-size:20px;font-weight:700;margin-bottom:32px}
+.route-wrap{position:relative}
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:12px;right:calc(100% / 4 - 12px);top:85px;height:6px;background:var(--ink)}
+.route li{position:relative;padding-right:16px}
+.pic{display:block;width:58px;height:58px;margin-bottom:18px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dot{display:block;width:24px;height:24px;border-radius:50%;background:var(--panel);border:5px solid var(--ink);position:relative;z-index:1;margin-bottom:16px}
+.route b{display:block;font-size:17px;line-height:1.45;margin-bottom:6px}
+.route .d{display:block;font-size:14px;line-height:1.7;color:var(--mute);word-break:auto-phrase}
+.token{position:absolute;top:76px;left:calc(100% * 3 / 4);width:24px;height:24px;border-radius:50%;background:var(--red);z-index:2;animation:travel 4.2s cubic-bezier(.55,0,.3,1) .6s both}
+@keyframes travel{from{left:0}to{left:calc(100% * 3 / 4)}}
+.loop{position:relative;margin:24px calc(100% / 4 - 12px) 0 10px;height:34px;border:3px solid var(--red);border-top:0;border-radius:0 0 10px 10px}
+.loop::before{content:"";position:absolute;left:-10.5px;top:-14px;border:9px solid transparent;border-top:0;border-bottom:14px solid var(--red)}
+.loop span{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--panel);padding:0 14px;color:var(--red);font-size:14px;font-weight:700;line-height:1.8;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.token{animation:none}.btn{transition:none}}
+
+/* 事業内容 */
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 48px;align-items:end;border-top:6px solid var(--ink);padding-top:20px;margin-bottom:clamp(28px,4vw,48px)}
+.sec-head p{margin:0;color:var(--mute)}
+.biz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.biz article{border-top:1px solid var(--ink);padding-top:18px}
+.biz h3{font-size:22px;margin-bottom:12px;word-break:auto-phrase}
+.biz p{margin:0 0 18px}
+.biz ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.biz li{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.biz li::before{content:"";flex:none;width:8px;height:8px;background:var(--red);transform:translateY(-2px)}
+
+/* 左に見出し、右に中身の段 */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:24px 48px;border-top:6px solid var(--ink);padding-top:20px}
+.rows .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.rows .row:first-child{padding-top:6px}
+.row h3{font-size:19px;line-height:1.55}
+.row p{margin:0}
+
+/* 会社概要の表 */
+.outline{width:100%;border-collapse:collapse}
+.outline th{width:9.5em;padding:16px 16px 16px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-weight:500;color:var(--mute);white-space:nowrap}
+.outline td{padding:16px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.outline tr:first-child th,.outline tr:first-child td{padding-top:6px}
+.outline ul{list-style:none;margin:0;padding:0}
+
+/* お問い合わせ */
+.contact{background:#d10027;color:#fff}
+.contact-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px 48px;align-items:end}
+.contact h2{font-size:clamp(32px,4.2vw,52px)}
+.contact p{margin:0 0 18px}
+.contact .mail{margin:0;font:700 clamp(18px,2.2vw,24px)/1.4 var(--lat);overflow-wrap:anywhere}
+.contact .mail a,.contact .tel a{text-decoration-thickness:1px;text-underline-offset:4px}
+.contact .tel{margin:6px 0 0}
+.contact .todo{border-color:#fff;color:#fff}
+
+/* 足元 */
+.foot{padding-block:40px;background:#111;color:#e6e6e6}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;font-size:14px;line-height:1.7}
+.foot strong{font-size:16px}
+.foot nav a{display:inline-block;padding-block:8px}
+.foot small{font-size:13px;color:#a8a8a8}
+.foot .todo{border-color:#ff5470;color:#ff5470}
+
+/* プライバシーポリシー */
+.doc h1{font-size:clamp(24px,2.2vw,30px);word-break:keep-all}
+.doc h2{font-size:19px;font-weight:700;margin:32px 0 8px}
+.doc p{margin:0 0 12px;max-width:42em}
+.doc .outline{margin-top:4px}
+.dated{margin-top:28px!important;color:var(--mute);font-size:14px}
+
+/* 幅ごとの組み替え */
+@media (max-width:1079px){
+  .route{grid-template-columns:minmax(0,1fr)}
+  .route::before,.token{display:none}
+  .route li{display:grid;grid-template-columns:24px 46px minmax(0,1fr);column-gap:16px;padding:0 0 22px}
+  .route li:not(:last-child)::after{content:"";position:absolute;left:9px;top:14px;bottom:-14px;width:6px;background:var(--ink)}
+  .dot{grid-column:1;grid-row:1/span 2;margin:2px 0 0}
+  .pic{grid-column:2;grid-row:1/span 2;width:44px;height:44px;margin:0}
+  .route b{grid-column:3;margin:0}
+  .route .d{grid-column:3}
+  .route li:last-child .dot{background:var(--red);border-color:var(--red)}
+  .loop{display:flex;align-items:center;gap:10px;height:auto;margin:2px 0 0 3px;border:0}
+  .loop::before{position:static;flex:none}
+  .loop span{position:static;transform:none;padding:0;background:none;white-space:normal}
+  .biz{grid-template-columns:minmax(0,1fr);gap:0}
+  .biz article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:0 32px;padding:20px 0 28px}
+  .biz h3{grid-row:1/span 2}
+}
+@media (max-width:760px){
+  .hero-row{grid-template-columns:minmax(0,1fr)}
+  .sec-head,.contact-in{grid-template-columns:minmax(0,1fr)}
+  .biz article{grid-template-columns:minmax(0,1fr)}
+  .biz h3{grid-row:auto}
+  .rows .row{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .top{position:static}
+  .bar{min-height:0;padding-block:12px 2px}
+  .main{flex-wrap:nowrap;overflow-x:auto;gap:0 10px;width:100%;font-size:14px;white-space:nowrap;scrollbar-width:none}
+  .main a{padding-block:8px}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .outline tr{display:block;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .outline th,.outline td{display:block;width:auto;padding:0;border:0}
+  .outline tr:first-child th,.outline tr:first-child td{padding-top:0}
+  .outline th{font-size:13px;margin-bottom:2px}
+}
